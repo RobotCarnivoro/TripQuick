@@ -341,7 +341,7 @@ canvas.addEventListener('mouseleave',clearPointer);
 for(const event of ['movestart','zoomstart','rotatestart','dragstart','move','zoom'])map.on(event,suspendHover);
 // Wait for final tile loading and symbol placement; require a fresh mouse event.
 map.on('idle',()=>{if(!map.isMoving()&&!map.isZooming())hoverReady=true;});
-map.on('click',e=>{if(rotating)return;const p=hit(e.point);openMenu(p||{name:[e.lngLat.lat,e.lngLat.lng].map(x=>x.toFixed(6)).join(', '),lat:e.lngLat.lat,lon:e.lngLat.lng});});
+map.on('click',e=>{if(rotating||e.originalEvent?.target?.closest?.('.endpoint'))return;const p=hit(e.point);openMenu(p||{name:[e.lngLat.lat,e.lngLat.lng].map(x=>x.toFixed(6)).join(', '),lat:e.lngLat.lat,lon:e.lngLat.lng});});
 const route={clearLayers(){pendingRoute=empty();map.getSource('trip-route')?.setData(pendingRoute);}};
 let endpointMarkers=[];
 let travelSeconds = null;
@@ -416,7 +416,32 @@ function invalidateRoute() {
     }
     $('detail').textContent = 'Selecciona dos puntos y calcula la ruta.';
 }
-function drawEndpoints(){endpointMarkers.forEach(m=>m.remove());endpointMarkers=[];for(const field of ['origin','destination']){const coords=pointCoords(field);if(!coords)continue;const el=document.createElement('div');el.className='endpoint '+field;el.textContent=field==='origin'?'O':'D';endpointMarkers.push(new maplibregl.Marker({element:el}).setLngLat(ll(coords)).addTo(map));}}
+function drawEndpoints(){
+    endpointMarkers.forEach(m=>m.remove());
+    endpointMarkers=[];
+    for(const field of ['origin','destination']){
+        const coords=pointCoords(field);
+        if(!coords)continue;
+        const el=document.createElement('div');
+        el.className='endpoint '+field;
+        el.textContent=field==='origin'?'O':'D';
+        el.tabIndex=0;
+        el.setAttribute('role','button');
+        el.setAttribute('aria-label', (field==='origin'?'Origen: ':'Destino: ')+selected[field].value);
+        const activate=e=>{
+            e.stopPropagation();
+            if(rotating)return;
+            const point=pointCoords(field);
+            if(!point)return;
+            openMenu({name:selected[field].value,lat:point[0],lon:point[1]});
+        };
+        el.addEventListener('click',activate);
+        el.addEventListener('keydown',e=>{
+            if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(e);}
+        });
+        endpointMarkers.push(new maplibregl.Marker({element:el}).setLngLat(ll(coords)).addTo(map));
+    }
+}
 function setPoint(field, value, coords = null) {
     invalidateRoute();
     selected[field] = coords ? {value, coords} : null;
