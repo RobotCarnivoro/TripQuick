@@ -449,7 +449,6 @@ for (const [id, field] of [['pickA', 'origin'], ['pickB', 'destination']])
         status('Haz clic en el mapa para seleccionar ' + (field === 'origin' ? 'origen' : 'destino'));
     };
 function load(){map.jumpTo({center:[-71.34,-17.64],zoom:15});}
-$('reload').onclick = load;
 function show(r, canSave) {
     current = canSave ? r : null;
     route.clearLayers();
