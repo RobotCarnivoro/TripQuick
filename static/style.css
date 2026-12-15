@@ -675,3 +675,17 @@ dialog button {
 .trip-neon-anchor.is-lit .trip-neon-light{opacity:.95;}
 .trip-neon-anchor.is-lit .trip-neon-label{transform:translateX(-50%) scale(1);color:var(--neon-label)!important;top:calc(122.5% + 3px);text-shadow:0 0 3px currentColor,0 0 7px currentColor,0 0 12px currentColor,1px 1px 2px #10151d,-1px -1px 2px #10151d;}
 @media(prefers-reduced-motion:reduce){.trip-neon-inner,.trip-neon-core,.trip-neon-light,.trip-neon-label{transition:none!important;}}
+
+/* Ubicación del usuario: marcador independiente de origen y destino. */
+.user-location-marker{box-sizing:border-box;width:26px;height:26px;padding:0;margin:0;border:3px solid #fff;border-radius:50%;background:#32aaff;box-shadow:0 0 0 6px #32aaff40,0 0 15px #32aaff;cursor:pointer;z-index:2;}
+.user-location-marker:hover,.user-location-marker:focus-visible{box-shadow:0 0 0 9px #32aaff55,0 0 22px #32aaff;outline:2px solid #76ffe0;outline-offset:3px;}
+
+/* v50: estado visible del seguimiento GPS. */
+#locate[aria-pressed="true"]{background:var(--acid);color:var(--base);border-color:var(--acid);box-shadow:3px 3px 0 var(--plasma);}
+
+/* v52: override generic toolbar and button styles. */
+button#locate[aria-pressed="true"]{background:#d7ff00!important;color:#10120e!important;border-color:#d7ff00!important;box-shadow:3px 3px 0 #ff5934!important;}
+button.user-location-marker{width:26px;height:26px;padding:0;border:3px solid white!important;border-radius:50%!important;background:#32aaff!important;box-shadow:0 0 0 6px #32aaff40,0 0 15px #32aaff!important;}
+
+/* v53: estado GPS, incluido hover. */
+#locate[aria-pressed="true"], #locate[aria-pressed="true"]:hover { background: #d7ff00 !important; color: #10120e !important; border-color: #d7ff00 !important; box-shadow: 3px 3px 0 #ff5934 !important; }

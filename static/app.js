@@ -809,7 +809,7 @@ locateButton.onclick = () => {
     const generation = ++locationGeneration;
     locateButton.textContent = 'Desactivar ubicación';
     locateButton.setAttribute('aria-pressed','true');
-    status('Buscando tu ubicación…');
+    status('Buscando tu ubicación precisa…');
     locationWatch = navigator.geolocation.watchPosition(position => {
         if(generation !== locationGeneration) return;
         const {latitude:lat, longitude:lon, accuracy, speed} = position.coords;
@@ -819,7 +819,7 @@ locateButton.onclick = () => {
             if(locationPopup && popup === locationPopup) closePopup();
             locationPopup = null;
             locationMarker?.remove(); locationMarker = null; locationPoint = null;
-            status('Ubicación imprecisa (±'+Math.round(accuracy)+' m). Esperando mejor señal. Activa la ubicación precisa o elige un punto manualmente.');
+            status('Precisión insuficiente: '+Math.round(accuracy)+' m. Activa la ubicación de Windows o el GPS del celular; mantén Wi-Fi activo. Puedes elegir un punto manualmente.');
             return;
         }
         const first = !locationPoint;
