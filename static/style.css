@@ -738,12 +738,17 @@ button.user-location-marker{width:26px;height:26px;padding:0;border:3px solid wh
 }
 #map .maplibregl-ctrl-group > button + button {border-top:1px solid #d7ff0066;}
 #map .trip-orientation-controls svg {width:23px;height:23px;display:block;pointer-events:none;}
-#map .maplibregl-ctrl-group > :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out) .maplibregl-ctrl-icon {
- display:block; width:23px;height:23px; background:currentColor; position:relative;
- clip-path:polygon(0 44%,44% 44%,44% 0,56% 0,56% 44%,100% 44%,100% 56%,56% 56%,56% 100%,44% 100%,44% 56%,0 56%);
- transform:scale(.8);
+/* v60: separate zoom glyphs, no inherited MapLibre icon or clip-path. */
+#map .maplibregl-ctrl-group > :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out) .maplibregl-ctrl-icon {display:none!important;}
+#map .maplibregl-ctrl-group > .maplibregl-ctrl-zoom-in::after,
+#map .maplibregl-ctrl-group > .maplibregl-ctrl-zoom-out::after {
+ content:""; display:block; width:19px; height:19px; pointer-events:none;
+ background:linear-gradient(currentColor,currentColor) center / 19px 2px no-repeat;
 }
-#map .maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon {clip-path:polygon(0 44%,100% 44%,100% 56%,0 56%);}
+#map .maplibregl-ctrl-group > .maplibregl-ctrl-zoom-in::after {
+ background:linear-gradient(currentColor,currentColor) center / 19px 2px no-repeat,
+ linear-gradient(currentColor,currentColor) center / 2px 19px no-repeat;
+}
 @media (hover:hover) {
  #map .maplibregl-ctrl-group > :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out):hover:not(:disabled),
  #map .trip-orientation-controls > button:hover {background:#303b16;color:#d7ff00;}
