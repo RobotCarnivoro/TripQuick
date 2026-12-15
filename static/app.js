@@ -814,10 +814,18 @@ locateButton.onclick = () => {
         if(generation !== locationGeneration) return;
         const {latitude:lat, longitude:lon, accuracy, speed} = position.coords;
         if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(accuracy)) return;
+        // No presentar una estimación regional como una posición GPS fiable.
+        if(accuracy > 100){
+            if(locationPopup && popup === locationPopup) closePopup();
+            locationPopup = null;
+            locationMarker?.remove(); locationMarker = null; locationPoint = null;
+            status('Ubicación imprecisa (±'+Math.round(accuracy)+' m). Esperando mejor señal. Activa la ubicación precisa o elige un punto manualmente.');
+            return;
+        }
         const first = !locationPoint;
         // Umbral adaptativo: reduce saltos por ruido sin bloquear desplazamientos acumulados.
         const threshold = Math.max(3, Math.min(30, Math.max(accuracy,locationPoint?.accuracy||0)*0.5));
-        if(!first && gpsDistance(locationPoint,lat,lon)<(speed>1?3:threshold)) return;
+        if(!first && accuracy >= locationPoint.accuracy && gpsDistance(locationPoint,lat,lon)<(speed>1?3:threshold)) return;
         locationPoint = {name:'Mi ubicación',lat,lon,accuracy,category:'Precisión aproximada: '+Math.round(accuracy)+' m'};
         if(!locationMarker){
             const el = document.createElement('button');
