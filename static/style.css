@@ -722,3 +722,38 @@ button.user-location-marker{width:26px;height:26px;padding:0;border:3px solid wh
  dialog {width:min(420px,calc(100vw - 20px)); max-height:85dvh; overflow:auto;}
  .suggestions {max-height:150px;overflow:auto;}
 }
+
+/* v57: controles vectoriales TripQuick, contraste constante en PC y Android. */
+#map .maplibregl-ctrl-group:has(> .maplibregl-ctrl-zoom-in),
+#map .trip-orientation-controls {
+ background:#10120e; border:1px solid #d7ff00; border-radius:0;
+ box-shadow:0 0 8px #d7ff0038; overflow:hidden;
+}
+#map .maplibregl-ctrl-group > :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out),
+#map .trip-orientation-controls > button {
+ display:grid; place-items:center; box-sizing:border-box; width:38px; height:38px;
+ min-height:38px; padding:0; margin:0; border:0; border-radius:0;
+ background:#10120e; color:#d7ff00; opacity:1; box-shadow:none;
+ touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+#map .maplibregl-ctrl-group > button + button {border-top:1px solid #d7ff0066;}
+#map .trip-orientation-controls svg {width:23px;height:23px;display:block;pointer-events:none;}
+#map .maplibregl-ctrl-group > :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out) .maplibregl-ctrl-icon {
+ display:block; width:23px;height:23px; background:currentColor; position:relative;
+ clip-path:polygon(0 44%,44% 44%,44% 0,56% 0,56% 44%,100% 44%,100% 56%,56% 56%,56% 100%,44% 100%,44% 56%,0 56%);
+ transform:scale(.8);
+}
+#map .maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon {clip-path:polygon(0 44%,100% 44%,100% 56%,0 56%);}
+@media (hover:hover) {
+ #map .maplibregl-ctrl-group > :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out):hover:not(:disabled),
+ #map .trip-orientation-controls > button:hover {background:#303b16;color:#d7ff00;}
+}
+#map .maplibregl-ctrl-group > :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out):active:not(:disabled),
+#map .trip-orientation-controls > button:active,
+#map .trip-orientation-controls > button[aria-pressed="true"] {background:#d7ff00;color:#10120e;}
+#map .maplibregl-ctrl-group > button:focus-visible {outline:2px solid #76ffe0;outline-offset:-3px;}
+#map .maplibregl-ctrl-group > button:disabled {color:#8a9656;cursor:not-allowed;}
+@media (max-width:900px) and (pointer:coarse), (max-width:760px) {
+ #map .maplibregl-ctrl-group > :is(.maplibregl-ctrl-zoom-in,.maplibregl-ctrl-zoom-out),
+ #map .trip-orientation-controls > button {width:44px;height:44px;min-height:44px;}
+}

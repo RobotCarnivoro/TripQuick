@@ -42,7 +42,17 @@ const ll = p => [p[1],p[0]];
 const map = new maplibregl.Map({container:'map',style:cfg.style,center:[-71.34,-17.64],zoom:13,minZoom:2,maxZoom:19,maxPitch:0,pixelRatio:Math.max(1.5,Math.min(2,window.devicePixelRatio||1)),fadeDuration:0,dragRotate:false,touchPitch:false});
 map.touchZoomRotate.disableRotation();
 map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');
-const controls={onAdd(){const el=document.createElement('div');el.className='maplibregl-ctrl maplibregl-ctrl-group'; for(const [label,title,fn] of [['⟳','Activar rotación',()=>{rotating=!rotating; if(rotating) map.dragPan.disable();else map.dragPan.enable(); el.firstChild.setAttribute('aria-pressed',String(rotating));}],['↑','Restablecer norte',()=>map.setBearing(0)]]){const b=document.createElement('button');b.textContent=label;b.title=title;b.onclick=fn;el.append(b);}return el;},onRemove(){}};
+const controlPaths = {rotate:'M20 11a8 8 0 1 0-2 7 M20 4v7h-7', north:'M12 21V3 M5 10l7-7 7 7'};
+const controls={onAdd(){
+    const el=document.createElement('div');
+    el.className='maplibregl-ctrl maplibregl-ctrl-group trip-orientation-controls';
+    for(const [key,title,fn] of [['rotate','Activar rotación',()=>{rotating=!rotating; if(rotating) map.dragPan.disable();else map.dragPan.enable(); el.firstChild.setAttribute('aria-pressed',String(rotating));}],['north','Restablecer norte',()=>map.setBearing(0)]]){
+        const b=document.createElement('button'); b.type='button'; b.title=title; b.setAttribute('aria-label',title);
+        if(key==='rotate') b.setAttribute('aria-pressed','false');
+        b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter"><path d="${controlPaths[key]}"/></svg>`;
+        b.onclick=fn;el.append(b);
+    }return el;
+},onRemove(){}};
 map.addControl(controls,'top-left');
 let drag=null; const canvas=map.getCanvas();
 canvas.addEventListener('pointerdown',e=>{if(rotating){drag={x:e.clientX,b:map.getBearing()};canvas.setPointerCapture(e.pointerId);}});
