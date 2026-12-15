@@ -777,15 +777,66 @@ refresh();
 
 
 
-// GPS: requiere HTTPS o localhost y permiso del usuario.
-$('locate').onclick = () => {
-    if (!navigator.geolocation) return status('GPS no disponible.');
+// v50: seguimiento GPS explícito, independiente de la sesión.
+let locationMarker = null, locationPoint = null, locationPopup = null;
+let locationWatch = null, locationGeneration = 0;
+const locateButton = $('locate');
+locateButton.setAttribute('aria-pressed','false');
+function showLocationMenu(){
+    if(!locationPoint) return;
+    openMenu(locationPoint);
+    locationPopup = popup;
+}
+function stopLocation(message){
+    ++locationGeneration;
+    if(locationWatch !== null) navigator.geolocation.clearWatch(locationWatch);
+    locationWatch = null;
+    if(locationPopup && popup === locationPopup) closePopup();
+    locationPopup = null;
+    locationMarker?.remove(); locationMarker = null; locationPoint = null;
+    locateButton.textContent = 'Mi ubicación';
+    locateButton.setAttribute('aria-pressed','false');
+    if(message) status(message);
+}
+function gpsDistance(a, lat, lon){
+    const r = Math.PI/180;
+    const h = Math.sin((lat-a.lat)*r/2)**2 + Math.cos(a.lat*r)*Math.cos(lat*r)*Math.sin((lon-a.lon)*r/2)**2;
+    return 12742000*Math.asin(Math.sqrt(Math.min(1,h)));
+}
+locateButton.onclick = () => {
+    if(locationWatch !== null) return stopLocation('Seguimiento de ubicación desactivado.');
+    if(!window.isSecureContext || !navigator.geolocation) return status('La ubicación requiere HTTPS y un navegador compatible.');
+    const generation = ++locationGeneration;
+    locateButton.textContent = 'Desactivar ubicación';
+    locateButton.setAttribute('aria-pressed','true');
     status('Buscando tu ubicación…');
-    navigator.geolocation.getCurrentPosition(position => {
-        const coords = [position.coords.latitude, position.coords.longitude];
-        setPoint('origin', 'Mi ubicación', coords);
-        map.jumpTo({center:ll(coords),zoom:15});
-        status('Ubicación seleccionada como origen.');
-    }, () => status('No se pudo acceder al GPS. Revisa los permisos.'), {timeout: 10000});
+    locationWatch = navigator.geolocation.watchPosition(position => {
+        if(generation !== locationGeneration) return;
+        const {latitude:lat, longitude:lon, accuracy, speed} = position.coords;
+        if(!Number.isFinite(lat)||!Number.isFinite(lon)||!Number.isFinite(accuracy)) return;
+        const first = !locationPoint;
+        // Umbral adaptativo: reduce saltos por ruido sin bloquear desplazamientos acumulados.
+        const threshold = Math.max(3, Math.min(30, Math.max(accuracy,locationPoint?.accuracy||0)*0.5));
+        if(!first && gpsDistance(locationPoint,lat,lon)<(speed>1?3:threshold)) return;
+        locationPoint = {name:'Mi ubicación',lat,lon,accuracy,category:'Precisión aproximada: '+Math.round(accuracy)+' m'};
+        if(!locationMarker){
+            const el = document.createElement('button');
+            el.type = 'button'; el.className = 'user-location-marker';
+            el.title = 'Mi ubicación'; el.setAttribute('aria-label','Mi ubicación: elegir origen o destino');
+            el.addEventListener('click',e=>{e.stopPropagation();showLocationMenu();});
+            locationMarker = new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([lon,lat]).addTo(map);
+        } else locationMarker.setLngLat([lon,lat]);
+        if(first){
+            map.jumpTo({center:[lon,lat],zoom:Math.max(15,map.getZoom())});
+            showLocationMenu(); status('Ubicación activa. Elige origen o destino.');
+        } else if(locationPopup && popup===locationPopup && locationPopup.isOpen()){
+            locationPopup.setLngLat([lon,lat]).setDOMContent(pointMenu(locationPoint.name,[lat,lon],locationPoint.category));
+        }
+    }, error => {
+        if(generation !== locationGeneration) return;
+        if(error.code===1) stopLocation('Permiso de ubicación denegado. Habilítalo en el navegador.');
+        else status(error.code===3?'Esperando señal GPS… Puedes desactivar la ubicación.':'Ubicación temporalmente no disponible. Esperando señal…');
+    }, {enableHighAccuracy:true,timeout:20000,maximumAge:0});
 };
+window.addEventListener('pagehide',()=>stopLocation());
 new ResizeObserver(() => map.resize()).observe(document.getElementById('map'));
