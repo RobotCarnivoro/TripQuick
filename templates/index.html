@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="{{csrf}}" name="csrf"/>
+  <title>
+   TRIP QUICK
+  </title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
+  <link href="/static/style.css?v=25" rel="stylesheet"/>
+ </head>
+ <body>
+  <header>
+   <div>
+    <strong>
+     TRIP
+     <span>
+      QUICK
+     </span>
+    </strong>
+   </div>
+   <div>
+    <span id="user">
+     Invitado
+    </span>
+    <button id="account">
+     Iniciar sesión
+    </button>
+   </div>
+  </header>
+  <main>
+   <aside>
+    <nav class="sidebar-tabs" aria-label="Menú lateral">
+     <button type="button" id="navTab" aria-pressed="true">Navegación</button>
+     <button type="button" id="savedTab" aria-pressed="false">Mis rutas</button>
+    </nav>
+    <div id="navPanel">
+    <h1>
+     Encuentra tu ruta.
+    </h1>
+    <p>
+     Explora el mundo. Encuentra tu próximo destino.
+    </p>
+    <form id="planner">
+     <label>
+      Origen
+      <input id="origin" autocomplete="off" placeholder="Lugar o latitud, longitud" required=""/>
+     </label>
+     <label>
+      Destino
+      <input id="destination" autocomplete="off" placeholder="Lugar, ciudad o coordenadas" required=""/>
+     </label>
+
+     <div class="modes">
+      <label>
+       <input checked="" name="mode" type="radio" value="drive"/>
+       🚘 Automóvil
+      </label>
+      <label>
+       <input name="mode" type="radio" value="walk"/>
+       🚶 Caminata
+      </label>
+     </div>
+     <button class="primary" id="calculate">
+      Calcular ruta ↗
+     </button>
+     <button type="button" id="cancelRoute" hidden>Cancelar espera</button>
+    </form>
+    <div class="actions">
+     <button id="swap">
+      ⇅ Intercambiar
+     </button>
+     <button id="clear">
+      Limpiar
+     </button>
+    </div>
+    <section class="result">
+     <small>
+      DISTANCIA VIAL
+     </small>
+     <div id="distance">
+      — km
+     </div>
+     <div class="travel-estimates" aria-live="polite">
+      <div><small>TIEMPO ESTIMADO</small><strong id="duration">—</strong></div>
+      <div class="departure-panel">
+       <small id="departureLabel">HORA DE INICIO (LOCAL)</small>
+       <div class="departure-fields" role="group" aria-labelledby="departureLabel">
+        <select id="departureHour" aria-label="Hora" disabled>
+         <option value="">--</option>
+         {% for h in range(1, 13) %}<option value="{{ h }}">{{ '%02d' % h }}</option>{% endfor %}
+        </select>
+        <span aria-hidden="true">:</span>
+        <select id="departureMinute" aria-label="Minutos" disabled>
+         <option value="">--</option>
+         {% for m in range(60) %}<option value="{{ m }}">{{ '%02d' % m }}</option>{% endfor %}
+        </select>
+        <select id="departurePeriod" aria-label="AM o PM" disabled>
+         <option value="">--</option>
+         <option value="AM">AM</option>
+         <option value="PM">PM</option>
+        </select>
+       </div>
+      </div>
+      <div><small>LLEGADA APROX. (HORA LOCAL)</small><strong id="arrival">—</strong></div>
+      <button type="button" id="departureNow" disabled>Usar hora actual</button>
+     </div>
+     <p id="detail">
+      Selecciona dos puntos.
+     </p>
+     <button disabled="" id="save">
+      ☆ Guardar ruta
+     </button>
+    </section>
+    </div>
+    <div id="savedPanel" hidden>
+    <h2>
+     Mis rutas
+    </h2>
+    <div id="saved">
+     Inicia sesión para guardar recorridos.
+    </div>
+    </div>
+   </aside>
+   <article>
+    <div class="mapbar">
+     <span>
+      ● MAPA GLOBAL
+     </span>
+     <div>
+      <button id="pickA">
+       Elegir origen
+      </button>
+      <button id="pickB">
+       Elegir destino
+      </button>
+      <button id="locate" type="button">Mi ubicación</button>
+      <button id="reload">
+       Lugares de Ilo
+      </button>
+     </div>
+    </div>
+    <div id="map">
+    </div>
+    <div id="status" role="status">
+     Cargando mapa…
+    </div>
+    <footer>
+     Datos © OpenStreetMap contributors ·
+     <a href="https://www.openstreetmap.org/fixthemap" rel="noopener" target="_blank">
+      Reportar error del mapa
+     </a>
+    </footer>
+   </article>
+  </main>
+  <dialog id="login">
+   <form id="auth">
+    <h2>
+     Acceso a TRIP QUICK
+    </h2>
+    <label>
+     Usuario
+     <input autocomplete="username" id="name" maxlength="40" minlength="3" required=""/>
+    </label>
+    <label for="password">
+     Contraseña
+    </label>
+    <div class="password-container">
+     <input autocomplete="current-password" id="password" maxlength="128" minlength="8" required="" type="password"/>
+     <button aria-label="Mostrar contraseña" aria-pressed="false" id="togglePassword" type="button">
+      <svg fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="22">
+       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z">
+       </path>
+       <circle cx="12" cy="12" r="3">
+       </circle>
+       <line id="eyeSlash" style="display:none" x1="3" x2="21" y1="3" y2="21">
+       </line>
+      </svg>
+     </button>
+    </div>
+    <p id="authError" role="alert">
+    </p>
+    <button class="primary" value="login">
+     Iniciar sesión
+    </button>
+    <button value="register">
+     Crear cuenta
+    </button>
+    <button id="cancel" type="button">
+     Cancelar
+    </button>
+   </form>
+  </dialog>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script id="map-config" type="application/json">{{ map_config | tojson }}</script>
+  <script src="/static/app.js?v=47">
+  </script>
+ </body>
+</html>
