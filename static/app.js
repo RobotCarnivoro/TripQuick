@@ -437,7 +437,7 @@ function pointMenu(name, coords, category = null) {
         button.type = 'button';
         button.className = field;
         button.textContent = label;
-        button.onclick = () => { setPoint(field, name, coords); closePopup(); };
+        button.onclick = () => { setPoint(field, name, coords); closePopup(); if(mobileLayout.matches)setSheet(true); };
         actions.append(button);
     }
     content.append(actions);
@@ -848,3 +848,16 @@ locateButton.onclick = () => {
 };
 window.addEventListener('pagehide',()=>stopLocation());
 new ResizeObserver(() => map.resize()).observe(document.getElementById('map'));
+
+// v54: responsive route sheet and optional browser installation.
+const sheet = document.getElementById('routeSheet');
+const sheetToggle = document.getElementById('sheetToggle');
+const mobileLayout = matchMedia('(max-width: 900px) and (pointer: coarse), (max-width: 760px)');
+function setSheet(open){sheet.classList.toggle('expanded',open);sheetToggle.setAttribute('aria-expanded',String(open));sheetToggle.textContent=open?'Ocultar panel ▾':'Planificar ruta ▴';requestAnimationFrame(()=>map.resize());}
+sheetToggle.addEventListener('click',()=>setSheet(!sheet.classList.contains('expanded')));
+for(const id of ['pickA','pickB']) document.getElementById(id).addEventListener('click',()=>{if(mobileLayout.matches)setSheet(false);});
+let installPrompt=null;
+const installButton=document.getElementById('installApp');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installButton.hidden=false;});
+installButton.addEventListener('click',async()=>{if(!installPrompt)return;const prompt=installPrompt;installPrompt=null;installButton.hidden=true;await prompt.prompt();});
+window.addEventListener('appinstalled',()=>{installButton.hidden=true;installPrompt=null;});

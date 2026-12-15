@@ -689,3 +689,36 @@ button.user-location-marker{width:26px;height:26px;padding:0;border:3px solid wh
 
 /* v53: estado GPS, incluido hover. */
 #locate[aria-pressed="true"], #locate[aria-pressed="true"]:hover { background: #d7ff00 !important; color: #10120e !important; border-color: #d7ff00 !important; box-shadow: 3px 3px 0 #ff5934 !important; }
+
+/* v54: mobile map-first layout, accessible collapsible route panel */
+#sheetToggle {display:none;}
+[hidden] {display:none!important;}
+@media (max-width: 900px) and (pointer: coarse), (max-width: 760px) {
+ body {min-width:0; padding-bottom:env(safe-area-inset-bottom);}
+ header {min-height:56px; padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left)); flex-wrap:nowrap; gap:6px;}
+ header strong {font-size:23px; white-space:nowrap;}
+ header > div:last-child {display:flex; align-items:center; gap:5px; min-width:0;}
+ header #user {display:none;}
+ #account,#installApp {font-size:12px; padding:7px; min-height:44px;}
+ main {display:flex; flex-direction:column; height:calc(100vh - 60px); height:calc(100dvh - 60px - env(safe-area-inset-bottom)); min-height:240px;}
+ article {order:-1; flex:1 1 0; height:auto; min-height:0; padding:6px; gap:5px; overflow:hidden;}
+ .mapbar > span {display:none;}
+ .mapbar > div {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; gap:5px;}
+ .mapbar button {min-width:0; padding:6px 3px; font-size:12px; min-height:44px; white-space:normal;}
+ #map {min-height:0; flex:1 1 0;}
+ #status {font-size:11px; padding:5px; max-height:56px; overflow:auto; overflow-wrap:anywhere;}
+ footer {font-size:10px;}
+ aside {flex:0 0 auto; padding:0 10px; overflow:auto; max-height:48vh; max-height:48dvh; border-top:2px solid var(--mint); overscroll-behavior:contain;}
+ #sheetToggle {display:block; width:100%; min-height:44px; position:sticky; top:0; z-index:501; background:var(--panel); color:var(--mint);}
+ #routeSheet:not(.expanded) #sheetContent {display:none;}
+ .sidebar-tabs {position:static;}
+ #sheetContent {padding-bottom:12px;}
+ h1 {font-size:24px;}
+ input:not([type=radio]),select {font-size:16px;}
+ button {min-height:44px;}
+ .maplibregl-ctrl-group button {width:44px;height:44px;min-height:44px;}
+ .maplibregl-popup-close-button {min-height:32px;min-width:32px;}
+ .maplibregl-popup {max-width:min(280px,85vw)!important;}
+ dialog {width:min(420px,calc(100vw - 20px)); max-height:85dvh; overflow:auto;}
+ .suggestions {max-height:150px;overflow:auto;}
+}

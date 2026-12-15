@@ -2,13 +2,16 @@
 <html lang="es">
  <head>
   <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+  <meta name="theme-color" content="#d7ff00"/>
+  <link rel="manifest" href="/static/manifest.webmanifest"/>
+  <link rel="icon" href="/static/icon-192.png"/>
   <meta content="{{csrf}}" name="csrf"/>
   <title>
    TRIP QUICK
   </title>
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
-  <link href="/static/style.css?v=53" rel="stylesheet"/>
+  <link href="/static/style.css?v=54" rel="stylesheet"/>
  </head>
  <body>
   <header>
@@ -24,13 +27,16 @@
     <span id="user">
      Invitado
     </span>
+    <button id="installApp" type="button" hidden>Instalar</button>
     <button id="account">
      Iniciar sesión
     </button>
    </div>
   </header>
   <main>
-   <aside>
+   <aside id="routeSheet">
+    <button id="sheetToggle" type="button" aria-expanded="false" aria-controls="sheetContent">Planificar ruta ▴</button>
+    <div id="sheetContent">
     <nav class="sidebar-tabs" aria-label="Menú lateral">
      <button type="button" id="navTab" aria-pressed="true">Navegación</button>
      <button type="button" id="savedTab" aria-pressed="false">Mis rutas</button>
@@ -122,6 +128,7 @@
      Inicia sesión para guardar recorridos.
     </div>
     </div>
+    </div>
    </aside>
    <article>
     <div class="mapbar">
@@ -191,7 +198,7 @@
   </dialog>
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script id="map-config" type="application/json">{{ map_config | tojson }}</script>
-  <script src="/static/app.js?v=53">
+  <script src="/static/app.js?v=54">
   </script>
  </body>
 </html>
